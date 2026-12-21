@@ -191,6 +191,7 @@ section.gifting{background:var(--terracotta);color:var(--peach);padding-block:48
 .pin-status:empty{display:none}
 .fee{margin:12px 0 0;font-size:15px;font-weight:600;color:var(--maroon)}
 .how-send{margin:0 0 14px;padding-left:20px;font-size:14px;color:var(--maroon);display:grid;gap:2px}
+.keep{margin:0 0 14px;font-size:14px;color:var(--maroon)}
 .msg-label{display:block;font-size:13px;font-weight:600;color:var(--maroon);margin:0 0 6px}
 .nav-btns{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:18px}
 .nav-btns button{border-radius:12px;min-height:50px;font-weight:600;font-size:15px;border:1px solid var(--maroon)}
@@ -389,6 +390,7 @@ setTimeout(done,4000);sp.addEventListener("click",done)})();</script>
     <!-- Step 4: send -->
     <section class="step" data-step="3" data-title="Send your order" hidden>
       <ol class="how-send"><li>Tap <b>Copy message</b>.</li><li>Tap <b>Open WhatsApp</b>. It opens a chat with us.</li><li>Paste the message if it isn't already there, and press Send.</li></ol>
+      <p class="keep">We keep a copy of your order details so we can deliver it.</p>
       <label for="msg" class="msg-label">Your order message</label>
       <textarea class="msg" id="msg" readonly></textarea>
       <p class="fee">Delivery fee is extra.</p>
@@ -411,6 +413,9 @@ setTimeout(done,4000);sp.addEventListener("click",done)})();</script>
 <script>
 // ---- Shop settings: change the number here (country code + number, digits only) ----
 const WHATSAPP_NUMBER = "917066327312";
+/* Each order is also saved as a row in Nishita's Google Sheet "Ragi & Moon website orders"
+   (Apps Script web app). Leave empty to turn this off. */
+const ORDER_SHEET_URL = "";
 
 const IMG = {"choco-chunk-cookies": "images/choco-chunk-cookies.jpg", "dryfruit-brittles": "images/dryfruit-brittles.jpg", "dryfruit-delight": "images/dryfruit-delight.jpg", "h-savoury": "images/h-savoury.png", "h-sweets": "images/h-sweets.png", "jowar-oats-cookies": "images/jowar-oats-cookies.jpg", "logo": "images/logo.png", "murukku-sticks": "images/murukku-sticks.jpg", "oma-pudi": "images/oma-pudi.jpg", "pepper-murukku": "images/pepper-murukku.jpg", "protein-bites": "images/protein-bites.jpg", "ragi-bites": "images/ragi-bites.jpg", "ragi-choc-fudge": "images/ragi-choc-fudge.jpg", "ragi-theinkuzhal": "images/ragi-theinkuzhal.jpg", "ribbon-murukku": "images/ribbon-murukku.jpg", "rice-crispies": "images/rice-crispies.jpg", "thattai": "images/thattai.jpg", "theinkuzhal": "images/theinkuzhal.jpg", "uppu-seedai": "images/uppu-seedai.jpg", "wholewheat-bites": "images/wholewheat-bites.jpg"};
 const PRODUCTS = [
@@ -672,6 +677,28 @@ document.getElementById("copyBtn").onclick = async () => {
     if (done) ok(); else toast("Message selected. Tap and hold to copy.");
   }
 };
+/* Save the order once per distinct order message, on Copy message or Open WhatsApp.
+   Sent as text/plain so the browser needs no preflight; failures never block the order. */
+const logged = new Set();
+function logOrder(action){
+  const m = message(); if (!ORDER_SHEET_URL || !m) return;
+  let h = 0; for (const c of m) h = (h*31 + c.charCodeAt(0)) | 0;
+  const id = (h >>> 0).toString(36).toUpperCase();
+  if (logged.has(id)) return; logged.add(id);
+  const L = lines(), other = $("forOther").checked;
+  const data = {
+    id, action,
+    name: val("custName"), phone: fmtPhone($("custPhone").value),
+    recName: other ? val("recName") : "", recPhone: other ? fmtPhone($("recPhone").value) : "",
+    items: L.map(l => `${l.name} (${l.p.size}) x ${l.q}`).join("; "),
+    total: L.reduce((s,l)=>s+l.amt,0),
+    address: [val("line1"), val("line2"), val("locality"), val("landmark") && "Near " + val("landmark"), val("city"), val("state")].filter(Boolean).join(", "),
+    pin: val("pin"), note: val("custNote")
+  };
+  try { fetch(ORDER_SHEET_URL, {method:"POST", mode:"no-cors", keepalive:true, headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(data)}).catch(()=>{}); } catch(e) {}
+}
+document.getElementById("copyBtn").addEventListener("click", () => logOrder("Copied message"));
+document.getElementById("waBtn").addEventListener("click", () => logOrder("Opened WhatsApp"));
 document.getElementById("waShown").textContent = "+" + WHATSAPP_NUMBER;
 document.getElementById("logoImg").src = IMG.logo;
 document.getElementById("footLogo").src = IMG.logo;
