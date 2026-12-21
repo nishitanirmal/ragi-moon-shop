@@ -189,6 +189,7 @@ section.gifting{background:var(--terracotta);color:var(--peach);padding-block:48
 .opt{font-weight:400;color:var(--muted-on-blush)}
 .pin-status{margin:-4px 0 0;font-size:13px;color:var(--muted-on-blush);min-height:0}
 .pin-status:empty{display:none}
+.fee{margin:12px 0 0;font-size:15px;font-weight:600;color:var(--maroon)}
 .how-send{margin:0 0 14px;padding-left:20px;font-size:14px;color:var(--maroon);display:grid;gap:2px}
 .msg-label{display:block;font-size:13px;font-weight:600;color:var(--maroon);margin:0 0 6px}
 .nav-btns{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:18px}
@@ -390,6 +391,7 @@ setTimeout(done,4000);sp.addEventListener("click",done)})();</script>
       <ol class="how-send"><li>Tap <b>Copy message</b>.</li><li>Tap <b>Open WhatsApp</b>. It opens a chat with us.</li><li>Paste the message if it isn't already there, and press Send.</li></ol>
       <label for="msg" class="msg-label">Your order message</label>
       <textarea class="msg" id="msg" readonly></textarea>
+      <p class="fee">Delivery fee is extra.</p>
       <div class="actions">
         <button class="copy" id="copyBtn" type="button" data-umami-event="Order message copied">Copy message</button>
         <a class="wa" id="waBtn" data-umami-event="Order sent to WhatsApp" href="#" target="_blank" rel="noopener">Open WhatsApp</a>
