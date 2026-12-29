@@ -456,11 +456,11 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":
 function keyFor(p){ return p.flavours ? p.id + "|" + (flavourPick[p.id] || p.flavours[0]) : p.id; }
 
 // products with a photograph from the shoot (images/photo/<id>.webp)
-const PHOTO = new Set(["murukku-sticks","ribbon-murukku","ragi-theinkuzhal","uppu-seedai","thattai","oma-pudi","rice-crispies","choco-chunk-cookies","jowar-oats-cookies","dryfruit-brittles","dryfruit-delight","protein-bites","wholewheat-bites","ragi-choc-fudge","amaranth-bites"]);
+const PHOTO = new Set(["murukku-sticks","ribbon-murukku","ragi-theinkuzhal","uppu-seedai","thattai","oma-pudi","rice-crispies","choco-chunk-cookies","jowar-oats-cookies","dryfruit-brittles","dryfruit-delight","protein-bites","wholewheat-bites","ragi-choc-fudge","amaranth-bites","ragi-beet-chips"]);
 // products with a photograph but no illustration yet: photo only, no swipe
-const NOART = new Set(["amaranth-bites"]);
+const NOART = new Set(["amaranth-bites","ragi-beet-chips"]);
 // new products still waiting for a photograph: plain tile, no swipe
-const NOPIC = new Set(["ragi-beet-chips","moringa-chips"]);
+const NOPIC = new Set(["moringa-chips"]);
 // every other card in a range starts on the photograph, the rest on the illustration
 function slidesFor(p){
   const flip = PRODUCTS.filter(x => x.cat === p.cat).findIndex(x => x.id === p.id) % 2 === 1;
