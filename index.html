@@ -117,6 +117,7 @@ section.band.sweet{background:var(--blush);color:var(--ink)}
 .sweet .card{background:#fff6f6;border:1px solid #f6d3d6}
 .card .pic{position:relative;aspect-ratio:1/1;max-width:100%;background:var(--terracotta);overflow:hidden}
 .sweet .card .pic{background:var(--blush)}
+.card .pic.nopic{display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px}
 .card .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:14px;box-sizing:border-box}
 .card .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
 .card h3{font-family:var(--display);font-weight:700;font-size:20px;line-height:1.2;margin:0;color:var(--peach)}
@@ -426,6 +427,8 @@ const PRODUCTS = [
   {id:"thattai",cat:"savoury",name:"Thattai",ta:"தட்டை",hi:"तट्टई",size:"200g",price:200,tags:["Spiced","Crispy","Buttery","Crumbly"],desc:"Rice and dal, hand patted into shape. Curry leaf, groundnut and hing, with a little heat. The hing and curry leaf make it good for digestion."},
   {id:"oma-pudi",cat:"savoury",name:"Oma Pudi",ta:"ஓமப்பொடி",hi:"ओमप्पोडी",size:"200g",price:200,tags:["Spiced","Crunchy","Buttery","Crispy"],desc:"Ajwain and chana dal, shaped into thin sev-like strands. Hing and a little spice."},
   {id:"rice-crispies",cat:"savoury",name:"Rice Crispies",size:"200g",price:200,tags:["Salty","Crunchy","Buttery","Crispy"],desc:"Rice flour, cheesy with a bit of chaat masala. No heat, just crisp all the way through."},
+  {id:"ragi-beet-chips",cat:"savoury",name:"Ragi Beet Chips",size:"weight to confirm",price:220,tags:["Savoury","Crispy"],desc:"Ragi, rice flour and gram flour, with beetroot, butter, hing and spices."},
+  {id:"moringa-chips",cat:"savoury",name:"Moringa Chips",size:"200g",price:230,tags:["Savoury","Crispy"],desc:"Rice, chana dal flour and ragi, with moringa leaves, butter, hing and spices."},
   {id:"choco-chunk-cookies",cat:"sweet",name:"Ragi Choco Chunk Cookies",size:"200g",price:250,tags:["Sweet","Crumbly","Chewy"],desc:"Ragi and oats with chocolate chunks through them. Crisp outside, a little soft in the middle. Good source of iron, calcium, magnesium, zinc and dietary fibre."},
   {id:"jowar-oats-cookies",cat:"sweet",name:"Jowar Oats Cookies",size:"200g",price:250,tags:["Sweet","Chewy","Crunchy","Crumbly"],desc:"Jowar and oats, with cinnamon, cashew and a bit of jaggery. Crisp and crunchy, nothing fussy about it. Rich in dietary fibre and plant protein, with beta-glucan from the oats."},
   {id:"dryfruit-brittles",cat:"sweet",name:"Dry-fruit Brittles",size:"100g",price:190,flavours:["Vanilla","Chocolate"],tags:["Sweet","Chewy","Crunchy","Crumbly"],desc:"Almond, cashew and pistachio set in caramelised jaggery. Vanilla or chocolate, a good crunch. Good source of iron, calcium, magnesium, zinc, vitamin E and healthy fats."},
@@ -456,6 +459,8 @@ function keyFor(p){ return p.flavours ? p.id + "|" + (flavourPick[p.id] || p.fla
 const PHOTO = new Set(["murukku-sticks","ribbon-murukku","ragi-theinkuzhal","uppu-seedai","thattai","oma-pudi","rice-crispies","choco-chunk-cookies","jowar-oats-cookies","dryfruit-brittles","dryfruit-delight","protein-bites","wholewheat-bites","ragi-choc-fudge","amaranth-bites"]);
 // products with a photograph but no illustration yet: photo only, no swipe
 const NOART = new Set(["amaranth-bites"]);
+// new products still waiting for a photograph: plain tile, no swipe
+const NOPIC = new Set(["ragi-beet-chips","moringa-chips"]);
 // every other card in a range starts on the photograph, the rest on the illustration
 function slidesFor(p){
   const flip = PRODUCTS.filter(x => x.cat === p.cat).findIndex(x => x.id === p.id) % 2 === 1;
@@ -465,7 +470,7 @@ function cardHTML(p){
   const alt = (p.ta||p.hi) ? `<div class="alt">${p.ta?`<span lang="ta">${p.ta}</span>`:""}${p.hi?`<span lang="hi">${p.hi}</span>`:""}</div>` : "";
   const fl = p.flavours ? `<div class="flavours" role="group" aria-label="Flavour">${p.flavours.map(f=>`<button type="button" data-flavour="${f}" data-id="${p.id}" aria-pressed="${(flavourPick[p.id]||p.flavours[0])===f}">${f}</button>`).join("")}</div>` : "";
   return `<article class="card" id="p-${p.id}">
-    ${NOART.has(p.id) ? `<div class="pic"><img class="solo" src="images/photo/${p.id}.webp" loading="lazy" alt="Photograph of ${esc(p.name)}"></div>` : PHOTO.has(p.id) ? `<div class="pic slides" tabindex="0" role="group" aria-label="Pictures of ${esc(p.name)}, swipe for more">
+    ${NOPIC.has(p.id) ? `<div class="pic nopic" role="img" aria-label="Photo of ${esc(p.name)} coming soon"><span>Photo coming soon</span></div>` : NOART.has(p.id) ? `<div class="pic"><img class="solo" src="images/photo/${p.id}.webp" loading="lazy" alt="Photograph of ${esc(p.name)}"></div>` : PHOTO.has(p.id) ? `<div class="pic slides" tabindex="0" role="group" aria-label="Pictures of ${esc(p.name)}, swipe for more">
       ${slidesFor(p).map(k => k === "photo"
         ? `<div class="slide photo"><img src="images/photo/${p.id}.webp" loading="lazy" alt="Photograph of ${esc(p.name)} in a bowl"></div>`
         : `<div class="slide"><img src="images/circle/${p.id}.webp" loading="lazy" alt="Illustration of ${esc(p.name)}"></div>`).join("")}
